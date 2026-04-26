@@ -1,0 +1,1001 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>247 Trading Command Center</title>
+<style>
+:root{
+  --gold:#d4870a;--gold-dim:#2a1c08;--gold-b:#d4870a55;
+  --up:#4caf6e;--up-dim:#0d2414;--down:#e05555;--down-dim:#321010;
+  --blue:#5ba3e8;--blue-dim:#0d1e35;--purple:#9b8fe8;--purple-dim:#1a1535;
+  --bg:#0a0b0d;--bg2:#101214;--bg3:#181a1c;--bg4:#202224;--bg5:#282a2c;
+  --br:rgba(255,255,255,0.07);--br2:rgba(255,255,255,0.12);--br3:rgba(255,255,255,0.2);
+  --tx:#dedad4;--tx2:#8a8880;--tx3:#484644;
+  --r:10px;--rs:7px;
+}
+*{box-sizing:border-box;margin:0;padding:0;}
+body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;background:var(--bg);color:var(--tx);font-size:13px;line-height:1.5;min-height:100vh;}
+.page{max-width:1480px;margin:0 auto;padding:12px 14px;}
+.card{background:var(--bg2);border:.5px solid var(--br);border-radius:var(--r);padding:13px 16px;margin-bottom:10px;}
+.card-gold{border-color:var(--gold-b);}
+.ci{background:var(--bg3);border-radius:var(--rs);padding:9px 12px;}
+.g2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;}
+.g3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:9px;}
+.g4{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:9px;}
+.g5{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:9px;}
+.g7{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:8px;}
+.flex{display:flex;align-items:center;gap:8px;}
+.fw{display:flex;flex-wrap:wrap;gap:6px;align-items:center;}
+.sl{font-size:10px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--tx3);margin-bottom:6px;}
+.lbl{font-size:10px;color:var(--tx3);margin-bottom:3px;font-weight:600;letter-spacing:.04em;text-transform:uppercase;}
+.vxl{font-size:30px;font-weight:800;letter-spacing:-.02em;}
+.vlg{font-size:20px;font-weight:700;}
+.vmd{font-size:15px;font-weight:700;}
+.sub{font-size:11px;color:var(--tx2);margin-top:2px;}
+.note{font-size:11px;color:var(--tx2);line-height:1.5;margin-top:3px;}
+.up{color:var(--up);}.down{color:var(--down);}.neutral{color:var(--tx2);}
+.badge{font-size:10px;padding:2px 7px;border-radius:10px;font-weight:700;display:inline-block;white-space:nowrap;}
+.br{background:var(--down-dim);color:var(--down);}
+.bo{background:var(--gold-dim);color:var(--gold);}
+.bg{background:var(--up-dim);color:var(--up);}
+.bb{background:var(--blue-dim);color:var(--blue);}
+.bn{background:var(--bg4);color:var(--tx2);border:.5px solid var(--br2);}
+.btn{font-size:12px;padding:0 13px;height:30px;border-radius:var(--rs);border:.5px solid var(--br2);cursor:pointer;background:var(--bg4);color:var(--tx);font-weight:600;transition:all .15s;white-space:nowrap;}
+.btn:hover{background:var(--bg5);}
+.btn-g{background:var(--gold-dim);border-color:var(--gold);color:var(--gold);}
+.btn-g:hover{background:#32220a;}
+.btn-up{background:var(--up-dim);border-color:var(--up);color:var(--up);}
+.btn-sm{font-size:11px;padding:0 9px;height:24px;border-radius:5px;border:.5px solid var(--br);cursor:pointer;background:transparent;color:var(--tx2);}
+.btn-sm:hover{background:var(--bg3);color:var(--tx);}
+textarea,input,select{font-family:inherit;font-size:12px;background:var(--bg3);color:var(--tx);border:.5px solid var(--br2);border-radius:var(--rs);outline:none;transition:border-color .15s;}
+textarea:focus,input:focus,select:focus{border-color:var(--gold);}
+textarea{resize:none;padding:7px 10px;width:100%;line-height:1.5;}
+input{height:30px;padding:0 9px;}
+select{height:30px;padding:0 9px;}
+input::placeholder,textarea::placeholder{color:var(--tx3);}
+hr{border:none;border-top:.5px solid var(--br);margin:10px 0;}
+
+/* scrollbars */
+::-webkit-scrollbar{width:4px;height:4px;}
+::-webkit-scrollbar-track{background:transparent;}
+::-webkit-scrollbar-thumb{background:var(--br2);border-radius:2px;}
+
+/* ── HEADER ── */
+.hdr{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px;}
+.brand{font-size:17px;font-weight:800;color:var(--gold);letter-spacing:-.01em;}
+.clock{font-size:28px;font-weight:800;font-variant-numeric:tabular-nums;letter-spacing:.02em;}
+.sp{font-size:10px;padding:3px 9px;border-radius:10px;font-weight:700;display:inline-flex;align-items:center;gap:4px;}
+.sl-live{background:var(--up-dim);color:var(--up);border:.5px solid #4caf6e44;}
+.sl-soon{background:var(--gold-dim);color:var(--gold);border:.5px solid var(--gold-b);}
+.sl-closed{background:var(--bg4);color:var(--tx3);border:.5px solid var(--br);}
+.dot{width:5px;height:5px;border-radius:50%;display:inline-block;}
+.dg{background:var(--up);}.dy{background:var(--gold);}.dr{background:var(--tx3);}
+
+/* ── SESSION COUNTDOWN STRIP ── */
+.sess-strip{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin-bottom:10px;}
+.sess-cd{background:var(--bg2);border:.5px solid var(--br);border-radius:var(--rs);padding:9px 12px;text-align:center;}
+.sess-cd.live{border-color:var(--up);background:var(--up-dim);}
+.sess-cd.soon{border-color:var(--gold);background:var(--gold-dim);}
+.sess-cd-name{font-size:10px;font-weight:700;letter-spacing:.07em;text-transform:uppercase;color:var(--tx3);margin-bottom:3px;}
+.sess-cd.live .sess-cd-name{color:var(--up);}
+.sess-cd.soon .sess-cd-name{color:var(--gold);}
+.sess-cd-time{font-size:16px;font-weight:800;font-variant-numeric:tabular-nums;}
+.sess-cd-sub{font-size:10px;color:var(--tx3);margin-top:2px;}
+
+/* ── CHECKLIST STRIP ── */
+.chk-strip{display:flex;flex-wrap:wrap;gap:6px;}
+.chk-pill{display:flex;align-items:center;gap:5px;padding:4px 10px;border-radius:20px;border:.5px solid var(--br2);cursor:pointer;transition:all .15s;background:transparent;}
+.chk-pill:hover{background:var(--bg3);}
+.chk-pill.on{background:var(--up-dim);border-color:var(--up);}
+.chk-pill-box{width:13px;height:13px;border:.5px solid var(--br3);border-radius:3px;display:flex;align-items:center;justify-content:center;flex-shrink:0;}
+.chk-pill.on .chk-pill-box{background:var(--up);border-color:var(--up);}
+.chk-pill-txt{font-size:11px;color:var(--tx2);white-space:nowrap;}
+.chk-pill.on .chk-pill-txt{color:var(--up);}
+
+/* ── COLLAPSIBLE ── */
+.collapse-hdr{display:flex;align-items:center;justify-content:space-between;cursor:pointer;padding:2px 0;}
+.collapse-hdr:hover{opacity:.85;}
+.collapse-arrow{font-size:12px;color:var(--tx3);transition:transform .2s;}
+.collapse-arrow.open{transform:rotate(180deg);}
+.collapse-body{overflow:hidden;transition:max-height .3s ease;max-height:0;}
+.collapse-body.open{max-height:2000px;}
+
+/* ── GOLD ── */
+.tf-card{background:var(--bg3);border-radius:var(--rs);padding:10px 12px;border:.5px solid var(--br);}
+.tf-4h{border-top:2px solid var(--gold);}
+.tf-1d{border-top:2px solid var(--up);}
+.tf-1h{border-top:2px solid var(--blue);}
+.lvl-row{display:flex;align-items:center;gap:5px;margin-bottom:4px;}
+.lvl-row:last-child{margin-bottom:0;}
+.lvl-tag{font-size:10px;font-weight:700;min-width:22px;}
+.lvl-tag.r{color:var(--down);}.lvl-tag.s{color:var(--up);}
+.lvl-row input{height:26px;font-size:11px;flex:1;}
+.sig-row{background:var(--bg3);border-radius:var(--rs);padding:7px 10px;margin-bottom:5px;}
+.sig-row:last-child{margin-bottom:0;}
+.sig-title{font-size:9px;color:var(--tx3);font-weight:700;letter-spacing:.06em;text-transform:uppercase;margin-bottom:2px;}
+.sig-val{font-size:12px;font-weight:600;}
+
+/* ── MACRO TILES ── */
+.mc{background:var(--bg3);border-radius:var(--rs);padding:10px 12px;}
+.vbar-w{height:4px;background:var(--bg4);border-radius:2px;margin:5px 0 3px;overflow:hidden;}
+.vbar{height:100%;border-radius:2px;transition:width .6s;}
+
+/* ── MAG7 ── */
+.m7-card{border-radius:var(--rs);padding:9px 11px;border:.5px solid var(--br);}
+.m7-ma{font-size:10px;color:var(--tx3);margin-top:5px;line-height:1.6;}
+.m7-ma span{display:inline-block;min-width:80px;}
+
+/* ── CALENDAR ── */
+.warn-bar{background:var(--down-dim);border:.5px solid var(--down);border-radius:var(--rs);padding:7px 12px;margin-bottom:7px;font-size:12px;color:var(--down);display:none;align-items:center;gap:8px;}
+.cd-box{background:var(--gold-dim);border:.5px solid var(--gold);border-radius:var(--rs);padding:6px 12px;margin-bottom:7px;font-size:12px;color:var(--gold);display:none;align-items:center;gap:8px;}
+.tab-row{display:flex;gap:5px;margin-bottom:9px;}
+.tab{font-size:11px;padding:3px 12px;border-radius:14px;border:.5px solid var(--br2);cursor:pointer;color:var(--tx2);background:transparent;font-weight:600;}
+.tab:hover{background:var(--bg3);}
+.tab.active{background:var(--bg4);color:var(--tx);border-color:var(--gold);}
+.erow{display:flex;gap:9px;padding:7px 0;border-bottom:.5px solid var(--br);align-items:flex-start;}
+.erow:last-child{border-bottom:none;}
+.etime{font-size:11px;color:var(--tx3);min-width:62px;padding-top:2px;font-variant-numeric:tabular-nums;}
+.ename{font-size:12px;font-weight:700;}
+.enote{font-size:11px;color:var(--tx2);margin-top:2px;line-height:1.4;}
+.cal-sc{max-height:310px;overflow-y:auto;}
+
+/* ── NOTES ── */
+.bias-entry{background:var(--bg3);border-radius:var(--rs);padding:10px 13px;margin-bottom:7px;border-left:2px solid var(--gold);}
+.be-date{font-size:10px;font-weight:700;color:var(--gold);margin-bottom:4px;}
+.be-text{font-size:12px;line-height:1.5;}
+.be-inv{font-size:11px;color:var(--down);margin-top:3px;}
+.be-nq{font-size:11px;color:var(--tx2);margin-top:2px;}
+.arch-sc{max-height:360px;overflow-y:auto;}
+
+/* ── TRADE LOG ── */
+.stat-box{background:var(--bg3);border-radius:var(--rs);padding:9px 11px;text-align:center;}
+.stat-num{font-size:22px;font-weight:800;}
+.stat-lbl{font-size:9px;color:var(--tx3);margin-top:1px;text-transform:uppercase;letter-spacing:.06em;}
+.tag-btn{font-size:10px;padding:3px 8px;border-radius:5px;border:.5px solid var(--br2);cursor:pointer;background:transparent;color:var(--tx2);font-weight:600;}
+.tag-btn:hover{background:var(--bg4);}
+.tag-btn.on{background:var(--gold-dim);border-color:var(--gold);color:var(--gold);}
+.tsc{max-height:320px;overflow-y:auto;}
+.ttbl{width:100%;border-collapse:collapse;font-size:11px;}
+.ttbl th{font-size:9px;color:var(--tx3);font-weight:700;text-align:left;padding:5px 7px;border-bottom:.5px solid var(--br2);text-transform:uppercase;letter-spacing:.06em;}
+.ttbl td{padding:6px 7px;border-bottom:.5px solid var(--br);vertical-align:top;}
+.ttbl tr:last-child td{border-bottom:none;}
+.ttbl tr:hover td{background:var(--bg3);}
+
+/* ── RULE CARD ── */
+.rule-card{background:var(--bg3);border-left:2px solid var(--gold);border-radius:0 var(--rs) var(--rs) 0;padding:8px 11px;margin-bottom:5px;}
+.rule-title{font-size:10px;font-weight:700;color:var(--tx2);text-transform:uppercase;letter-spacing:.05em;margin-bottom:2px;}
+.rule-body{font-size:12px;line-height:1.5;}
+
+/* indicators */
+.ind-card{background:var(--bg3);border-radius:var(--rs);padding:9px 11px;border:.5px solid var(--br);}
+
+@media(max-width:1100px){.g7{grid-template-columns:repeat(4,minmax(0,1fr));}.sess-strip{grid-template-columns:repeat(2,minmax(0,1fr));}}
+@media(max-width:750px){.g2,.g3,.g4,.g5,.g7,.sess-strip{grid-template-columns:1fr;}.page{padding:8px;}}
+</style>
+</head>
+<body>
+<div class="page">
+
+<!-- ══════════════════════════════════════ HEADER -->
+<div class="card card-gold" style="margin-bottom:10px;">
+  <div class="hdr">
+    <div>
+      <div class="brand">&#9670; 247 Trading Command Center</div>
+      <div style="font-size:11px;color:var(--tx3);margin-top:1px;" id="hdrDate">—</div>
+    </div>
+    <div class="flex" style="flex-wrap:wrap;gap:10px;">
+      <div id="sessPills" class="fw" style="gap:5px;"></div>
+      <div style="text-align:right;">
+        <div class="clock" id="liveClock">--:--:--</div>
+        <div style="font-size:10px;color:var(--tx3);">EST &nbsp;·&nbsp; <span id="lastUpd">—</span> &nbsp;<button class="btn-sm" onclick="refreshAll()">&#8635;</button></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════ SESSION COUNTDOWNS -->
+<div class="sess-strip" id="sessCDs"></div>
+
+<!-- ══════════════════════════════════════ TRADING CHECKLIST (compact pills) -->
+<div class="card" style="margin-bottom:10px;">
+  <div class="flex" style="justify-content:space-between;margin-bottom:7px;">
+    <div class="sl" style="margin-bottom:0;">&#9670; Trading checklist</div>
+    <div class="flex" style="gap:6px;">
+      <span style="font-size:11px;color:var(--tx2);" id="chkProg">0/9</span>
+      <button class="btn-sm" onclick="resetChecks()">Reset</button>
+    </div>
+  </div>
+  <div class="chk-strip" id="chkList"></div>
+</div>
+
+<!-- ══════════════════════════════════════ GOLD RULES (collapsible) -->
+<div class="card card-gold" style="margin-bottom:10px;">
+  <div class="collapse-hdr" onclick="toggleCollapse('rulesBody','rulesArrow')">
+    <div class="sl" style="margin-bottom:0;">&#9670; Gold trading rules — click to expand</div>
+    <span class="collapse-arrow" id="rulesArrow">&#9660;</span>
+  </div>
+  <div class="collapse-body" id="rulesBody">
+    <div style="height:10px;"></div>
+    <div id="rulesList"></div>
+    <hr>
+    <div class="lbl" style="margin-bottom:4px;">Add your own rule</div>
+    <textarea id="newRule" rows="2" placeholder="Write a rule from a trade you learned from..."></textarea>
+    <button class="btn btn-g" style="width:100%;margin-top:5px;" onclick="addRule()">Save to vault</button>
+    <div id="customRules" style="margin-top:6px;"></div>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════ GOLD PRICE + LEVELS -->
+<div class="sl">&#9670; Gold (GC) — primary instrument</div>
+<div class="card card-gold" style="margin-bottom:10px;">
+  <div style="display:grid;grid-template-columns:170px 1fr 1fr;gap:14px;">
+
+    <div>
+      <div class="lbl">GC Futures</div>
+      <div class="vxl" id="goldPx">—</div>
+      <div style="font-size:13px;margin-top:3px;" id="goldChg">—</div>
+      <div style="margin-top:8px;" id="goldBiasPill"></div>
+      <hr>
+      <div class="sig-row"><div class="sig-title">DXY signal</div><div class="sig-val" id="dxySignal">—</div></div>
+      <div class="sig-row"><div class="sig-title">Yield signal</div><div class="sig-val" id="tnxSignal">—</div></div>
+      <div class="sig-row"><div class="sig-title">Active session</div><div class="sig-val" id="sessSignal">—</div></div>
+    </div>
+
+    <div>
+      <div class="lbl" style="margin-bottom:7px;">Your S/R levels — update from charts after each session</div>
+      <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;">
+        <div class="tf-card tf-4h">
+          <div style="font-size:10px;font-weight:700;color:var(--gold);margin-bottom:6px;">4H</div>
+          <div class="lvl-row"><span class="lvl-tag r">R3</span><input id="l_4h_r3" placeholder="—" onchange="saveLevels()"/></div>
+          <div class="lvl-row"><span class="lvl-tag r">R2</span><input id="l_4h_r2" placeholder="—" onchange="saveLevels()"/></div>
+          <div class="lvl-row"><span class="lvl-tag r">R1</span><input id="l_4h_r1" placeholder="—" onchange="saveLevels()"/></div>
+          <div style="height:1px;background:var(--br2);margin:5px 0;"></div>
+          <div class="lvl-row"><span class="lvl-tag s">S1</span><input id="l_4h_s1" placeholder="—" onchange="saveLevels()"/></div>
+          <div class="lvl-row"><span class="lvl-tag s">S2</span><input id="l_4h_s2" placeholder="—" onchange="saveLevels()"/></div>
+          <div class="lvl-row"><span class="lvl-tag s">S3</span><input id="l_4h_s3" placeholder="—" onchange="saveLevels()"/></div>
+        </div>
+        <div class="tf-card tf-1d">
+          <div style="font-size:10px;font-weight:700;color:var(--up);margin-bottom:6px;">Daily</div>
+          <div class="lvl-row"><span class="lvl-tag r">R3</span><input id="l_1d_r3" placeholder="—" onchange="saveLevels()"/></div>
+          <div class="lvl-row"><span class="lvl-tag r">R2</span><input id="l_1d_r2" placeholder="—" onchange="saveLevels()"/></div>
+          <div class="lvl-row"><span class="lvl-tag r">R1</span><input id="l_1d_r1" placeholder="—" onchange="saveLevels()"/></div>
+          <div style="height:1px;background:var(--br2);margin:5px 0;"></div>
+          <div class="lvl-row"><span class="lvl-tag s">S1</span><input id="l_1d_s1" placeholder="—" onchange="saveLevels()"/></div>
+          <div class="lvl-row"><span class="lvl-tag s">S2</span><input id="l_1d_s2" placeholder="—" onchange="saveLevels()"/></div>
+          <div class="lvl-row"><span class="lvl-tag s">S3</span><input id="l_1d_s3" placeholder="—" onchange="saveLevels()"/></div>
+        </div>
+        <div class="tf-card tf-1h">
+          <div style="font-size:10px;font-weight:700;color:var(--blue);margin-bottom:6px;">1H</div>
+          <div class="lvl-row"><span class="lvl-tag r">R3</span><input id="l_1h_r3" placeholder="—" onchange="saveLevels()"/></div>
+          <div class="lvl-row"><span class="lvl-tag r">R2</span><input id="l_1h_r2" placeholder="—" onchange="saveLevels()"/></div>
+          <div class="lvl-row"><span class="lvl-tag r">R1</span><input id="l_1h_r1" placeholder="—" onchange="saveLevels()"/></div>
+          <div style="height:1px;background:var(--br2);margin:5px 0;"></div>
+          <div class="lvl-row"><span class="lvl-tag s">S1</span><input id="l_1h_s1" placeholder="—" onchange="saveLevels()"/></div>
+          <div class="lvl-row"><span class="lvl-tag s">S2</span><input id="l_1h_s2" placeholder="—" onchange="saveLevels()"/></div>
+          <div class="lvl-row"><span class="lvl-tag s">S3</span><input id="l_1h_s3" placeholder="—" onchange="saveLevels()"/></div>
+        </div>
+      </div>
+      <div style="font-size:10px;color:var(--tx3);margin-top:5px;">Levels auto-save as you type.</div>
+    </div>
+
+    <div>
+      <div class="lbl">Today's bias — write before you trade</div>
+      <textarea id="goldBias" rows="4" placeholder="Directional read + key level you're watching...&#10;e.g. 'Bias long. Looking for rejection at 4H R1 ~2380 during London open. Need BOS + wick confirmation.'"></textarea>
+      <div style="margin-top:6px;">
+        <div class="lbl">Invalidation</div>
+        <input id="invalidLvl" style="width:100%;margin-bottom:6px;" placeholder="e.g. Close below 2355 = step aside"/>
+        <div class="lbl">NQ/ES context</div>
+        <textarea id="nqNote" rows="2" placeholder="e.g. NQ rejected 19200. NVDA red. Risk-off supports Gold long."></textarea>
+      </div>
+      <div class="flex" style="margin-top:7px;gap:6px;">
+        <button class="btn btn-g" style="flex:1;" onclick="submitBias()">&#8594; Archive bias note</button>
+        <button class="btn-sm" onclick="clearBias()">Clear</button>
+      </div>
+      <div style="font-size:10px;color:var(--up);margin-top:4px;display:none;" id="biasSaved"></div>
+    </div>
+
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════ MACRO -->
+<div class="sl">&#9670; Macro context</div>
+<div style="display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:9px;margin-bottom:10px;">
+  <div class="mc"><div class="lbl">DXY</div><div class="vlg" id="dxyV">—</div><div class="sub" id="dxyC">—</div><div class="note" id="dxyN">—</div></div>
+  <div class="mc"><div class="lbl">10-yr yield</div><div class="vlg" id="tnxV">—</div><div class="sub" id="tnxC">—</div><div class="note" id="tnxN">—</div></div>
+  <div class="mc"><div class="lbl">2-yr yield</div><div class="vlg" id="irvV">—</div><div class="sub" id="irvC">—</div><div class="note" id="irvN">—</div></div>
+  <div class="mc"><div class="lbl">Yield curve (10y–2y)</div><div class="vlg" id="ycV">—</div><div class="sub" id="ycC">—</div><div class="note" id="ycN">—</div></div>
+  <div class="mc"><div class="lbl">VIX</div><div class="vlg" id="vixV">—</div><div class="sub" id="vixC">—</div><div class="vbar-w"><div class="vbar" id="vixBar" style="width:0%;background:#888;"></div></div><div style="font-size:11px;" id="vixR">—</div></div>
+  <div class="mc" style="border:.5px solid var(--gold-b);background:var(--gold-dim);">
+    <div class="lbl" style="color:var(--gold);">Environment</div>
+    <div class="vmd" style="margin-top:3px;" id="envLabel">—</div>
+    <div class="note" style="margin-top:4px;" id="envNote">—</div>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════ KEY INDICATORS -->
+<div class="sl">&#9670; Key indicators</div>
+<div style="display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:9px;margin-bottom:10px;">
+  <div class="ind-card"><div class="lbl">GVZ (Gold vol)</div><div class="vlg" id="gvzV">—</div><div class="sub" id="gvzC">—</div><div class="note" id="gvzN">—</div></div>
+  <div class="ind-card"><div class="lbl">Silver (SI)</div><div class="vlg" id="siV">—</div><div class="sub" id="siC">—</div><div class="note" id="siN">—</div></div>
+  <div class="ind-card"><div class="lbl">Crude Oil (CL)</div><div class="vlg" id="clV">—</div><div class="sub" id="clC">—</div><div class="note" id="clN">—</div></div>
+  <div class="ind-card"><div class="lbl">SPY</div><div class="vlg" id="spyV">—</div><div class="sub" id="spyC">—</div><div class="note" id="spyN">—</div></div>
+  <div class="ind-card"><div class="lbl">QQQ</div><div class="vlg" id="qqqV">—</div><div class="sub" id="qqqC">—</div><div class="note" id="qqqN">—</div></div>
+  <div class="ind-card"><div class="lbl">OVX (Oil vol)</div><div class="vlg" id="ovxV">—</div><div class="sub" id="ovxC">—</div><div class="note" id="ovxN">—</div></div>
+</div>
+
+<!-- ══════════════════════════════════════ MAG 7 -->
+<div class="sl">&#9670; Mag 7 — NQ drivers</div>
+<div class="card" style="margin-bottom:10px;">
+  <div style="font-size:11px;color:var(--tx3);margin-bottom:9px;">Red across the board = risk-off = Gold tailwind. Check MAs for trend context.</div>
+  <div class="g7" id="mag7body"><div class="note">Loading...</div></div>
+</div>
+
+<!-- ══════════════════════════════════════ DAILY NOTES + CALENDAR -->
+<div class="g2">
+  <div>
+    <div class="sl">&#9670; Daily notes &amp; bias archive</div>
+    <div class="card" style="height:calc(100% - 18px);">
+      <div class="flex" style="justify-content:space-between;margin-bottom:8px;">
+        <div style="font-size:11px;color:var(--tx2);" id="archCount">0 entries</div>
+        <button class="btn-sm" onclick="clearArchive()">Clear all</button>
+      </div>
+      <div class="arch-sc" id="biasArchive"><div class="note" style="padding:6px 0;">No notes yet. Write your bias above and hit Archive.</div></div>
+    </div>
+  </div>
+  <div>
+    <div class="sl">&#9670; Economic calendar — red &amp; orange</div>
+    <div class="card">
+      <div class="warn-bar" id="warnBar"><span>&#9888;</span><span id="warnTxt"></span></div>
+      <div class="cd-box" id="cdBox"><span>Next:</span><span id="cdName" style="font-weight:700;flex:1;"></span><span id="cdTime" style="font-weight:800;font-size:14px;color:var(--gold);"></span></div>
+      <div class="tab-row" id="calTabs"></div>
+      <div class="cal-sc" id="calBody"></div>
+    </div>
+  </div>
+</div>
+
+<div style="height:10px;"></div>
+
+<!-- ══════════════════════════════════════ TRADE LOG -->
+<div class="sl">&#9670; Trade log — full history</div>
+<div class="card">
+  <div class="g4" style="margin-bottom:11px;">
+    <div class="stat-box"><div class="stat-num" id="stT">0</div><div class="stat-lbl">Total trades</div></div>
+    <div class="stat-box"><div class="stat-num up" id="stW">0</div><div class="stat-lbl">Wins</div></div>
+    <div class="stat-box"><div class="stat-num down" id="stL">0</div><div class="stat-lbl">Losses</div></div>
+    <div class="stat-box"><div class="stat-num" id="stWR">—</div><div class="stat-lbl">Win rate</div></div>
+  </div>
+
+  <div class="fw" style="margin-bottom:7px;gap:6px;">
+    <select id="lgInstr" style="flex:1;min-width:100px;"><option value="">Instrument</option><option>GC (Gold)</option><option>NQ</option><option>ES</option></select>
+    <select id="lgDir" style="flex:1;min-width:85px;"><option value="">Direction</option><option>Long</option><option>Short</option></select>
+    <input id="lgEntry" placeholder="Entry" style="flex:1;min-width:75px;"/>
+    <input id="lgExit" placeholder="Exit" style="flex:1;min-width:75px;"/>
+    <select id="lgResult" style="flex:1;min-width:100px;"><option value="">Result</option><option>Win</option><option>Loss</option><option>Breakeven</option></select>
+    <select id="lgSession" style="flex:1;min-width:100px;"><option value="">Session</option><option>Asia</option><option>London</option><option>New York</option><option>Overlap</option></select>
+  </div>
+
+  <div class="lbl" style="margin-bottom:4px;">Confluence tags</div>
+  <div class="fw" style="gap:5px;margin-bottom:7px;" id="tagRow">
+    <button class="tag-btn" onclick="toggleTag(this)">S/R level</button>
+    <button class="tag-btn" onclick="toggleTag(this)">Prior reaction</button>
+    <button class="tag-btn" onclick="toggleTag(this)">BOS</button>
+    <button class="tag-btn" onclick="toggleTag(this)">CHoCH</button>
+    <button class="tag-btn" onclick="toggleTag(this)">Rejection wick</button>
+    <button class="tag-btn" onclick="toggleTag(this)">Engulfing</button>
+    <button class="tag-btn" onclick="toggleTag(this)">Volume spike</button>
+    <button class="tag-btn" onclick="toggleTag(this)">London open</button>
+    <button class="tag-btn" onclick="toggleTag(this)">NY open</button>
+    <button class="tag-btn" onclick="toggleTag(this)">Asia range</button>
+    <button class="tag-btn" onclick="toggleTag(this)">4H alignment</button>
+    <button class="tag-btn" onclick="toggleTag(this)">Daily level</button>
+    <button class="tag-btn" onclick="toggleTag(this)">News catalyst</button>
+    <button class="tag-btn" onclick="toggleTag(this)">DXY diverge</button>
+  </div>
+
+  <div class="fw" style="gap:6px;margin-bottom:9px;">
+    <textarea id="lgNotes" rows="2" style="flex:1;min-width:200px;" placeholder="Trade analysis — what you saw, why you entered, what happened, what you learned. Be detailed — this is your historical record."></textarea>
+    <button class="btn btn-g" style="height:auto;padding:8px 16px;align-self:stretch;" onclick="logTrade()">Log trade</button>
+  </div>
+
+  <div class="flex" style="justify-content:space-between;margin-bottom:6px;">
+    <div style="font-size:11px;color:var(--tx2);"><span id="tradeCount">0</span> trades logged · all saved to browser · dated &amp; timestamped</div>
+    <div class="flex" style="gap:6px;">
+      <select id="filterResult" style="height:26px;font-size:11px;" onchange="renderTrades()">
+        <option value="">All results</option><option>Win</option><option>Loss</option><option>Breakeven</option>
+      </select>
+      <select id="filterInstr" style="height:26px;font-size:11px;" onchange="renderTrades()">
+        <option value="">All instruments</option><option>GC (Gold)</option><option>NQ</option><option>ES</option>
+      </select>
+      <button class="btn-sm" onclick="clearTrades()">Clear all</button>
+    </div>
+  </div>
+  <div class="tsc" id="tradeHistory"><div class="note" style="padding:6px 0;">No trades logged yet.</div></div>
+
+  <hr>
+  <div style="font-size:12px;font-weight:700;color:var(--gold);margin-bottom:8px;">Weekly review</div>
+  <div class="g3" style="gap:8px;">
+    <div class="ci"><div class="lbl">What worked?</div><textarea id="rev1" rows="3" placeholder="Best setups, confluences, sessions that produced wins..."></textarea></div>
+    <div class="ci"><div class="lbl">What broke my rules?</div><textarea id="rev2" rows="3" placeholder="Mistakes, rule breaks, bad habits to fix..."></textarea></div>
+    <div class="ci"><div class="lbl">One adjustment next week</div><textarea id="rev3" rows="3" placeholder="One specific concrete change. Write it like a rule."></textarea></div>
+  </div>
+  <button class="btn btn-up" style="width:100%;margin-top:8px;" onclick="saveReview()">Save weekly review</button>
+  <div style="font-size:10px;color:var(--up);margin-top:4px;display:none;" id="revSaved">Saved.</div>
+</div>
+
+<div style="font-size:10px;color:var(--tx3);text-align:center;padding:10px 0 4px;line-height:1.8;">
+  Data via Yahoo Finance (~15 min delayed) · All notes, levels, trades save to your browser automatically · For real-time GC use TradingView or your broker
+</div>
+</div>
+
+<script>
+// ══════════════════════ DATA
+
+const SESS_DEF=[
+  {id:'asia',   name:'Asia / Tokyo',  start:19,end:28, color:'var(--blue)',   note:'Range formation. Late-session Gold vol.'},
+  {id:'london', name:'London',        start:3, end:12, color:'var(--purple)', note:'Best Gold moves. BOS + rejection setups.'},
+  {id:'ny',     name:'New York',      start:8, end:17, color:'var(--up)',     note:'High vol. 8–12 overlap = prime window.'},
+  {id:'futures',name:'Futures open',  start:18,end:17, color:'var(--gold)',   note:'CME Globex — Gold futures always open (except weekends).'},
+];
+
+const CAL={
+  Mon:[
+    {t:'All day',n:'Fed member speeches',note:'Any hawkish/dovish language = instant Gold & bond reaction.',imp:'high',inst:['GC','NQ','ES']},
+    {t:'8:30 AM',n:'Chicago Fed Activity',note:'Broad economic snapshot.',imp:'med',inst:['ES']},
+  ],
+  Tue:[
+    {t:'8:30 AM',n:'CB Consumer Confidence',note:'Weak = safe haven Gold bid. Strong = risk-on, Gold pressure.',imp:'high',inst:['GC','NQ','ES']},
+    {t:'8:30 AM',n:'Durable Goods Orders',note:'Weak demand = dollar softens = Gold tailwind.',imp:'med',inst:['GC','ES']},
+    {t:'10:00 AM',n:'JOLTS Job Openings',note:'Hot labor = hawkish Fed = Gold pressure.',imp:'high',inst:['GC','NQ','ES']},
+  ],
+  Wed:[
+    {t:'8:15 AM',n:'ADP Non-Farm Employment',note:'Pre-NFP signal. Big miss/beat moves Gold 10–20 pts.',imp:'high',inst:['GC','NQ','ES']},
+    {t:'8:30 AM',n:'GDP (Advance/Prelim/Final)',note:'Biggest macro read. Major vol — size down or stand aside.',imp:'high',inst:['GC','NQ','ES']},
+    {t:'10:00 AM',n:'ISM Services PMI',note:'Services = 70% of GDP. Major mover.',imp:'high',inst:['GC','NQ','ES']},
+    {t:'10:30 AM',n:'EIA Crude Oil Inventories',note:'Energy supply. Indirect Gold via inflation expectations.',imp:'med',inst:['GC']},
+    {t:'2:00 PM',n:'FOMC Rate Decision',note:'Most powerful event. No trades 30 min before/after.',imp:'high',inst:['GC','NQ','ES']},
+    {t:'2:30 PM',n:'Fed Press Conference',note:'Follow-on vol. Every word moves markets.',imp:'high',inst:['GC','NQ','ES']},
+  ],
+  Thu:[
+    {t:'8:30 AM',n:'Initial Jobless Claims',note:'Every Thursday. Above 250K = Gold bullish.',imp:'high',inst:['GC','NQ','ES']},
+    {t:'8:30 AM',n:'Core PCE Price Index',note:"Fed's preferred inflation gauge.",imp:'high',inst:['GC','NQ','ES']},
+    {t:'8:30 AM',n:'PPI — Producer Price Index',note:'Upstream inflation. Leading CPI indicator.',imp:'high',inst:['GC','NQ','ES']},
+    {t:'8:30 AM',n:'Retail Sales',note:'Consumer spending pulse.',imp:'high',inst:['GC','NQ','ES']},
+    {t:'8:30 AM',n:'Continuing Claims',note:'Sustained unemployment picture.',imp:'med',inst:['GC','ES']},
+  ],
+  Fri:[
+    {t:'8:30 AM',n:'Non-Farm Payrolls (NFP)',note:'Biggest monthly event. Gold moves 20–40 pts. Do NOT be in a trade.',imp:'high',inst:['GC','NQ','ES']},
+    {t:'8:30 AM',n:'Unemployment Rate',note:'Released with NFP. Compound volatility.',imp:'high',inst:['GC','NQ','ES']},
+    {t:'8:30 AM',n:'Average Hourly Earnings',note:'Wage inflation. Hot = hawkish = Gold pressure.',imp:'high',inst:['GC','NQ','ES']},
+    {t:'8:30 AM',n:'CPI — Consumer Price Index',note:'Monthly inflation. Single biggest Gold mover outside FOMC.',imp:'high',inst:['GC','NQ','ES']},
+    {t:'8:30 AM',n:'Core CPI',note:'Stripped inflation. Fed watches this most closely.',imp:'high',inst:['GC','NQ','ES']},
+    {t:'10:00 AM',n:'Michigan Consumer Sentiment',note:'Inflation expectations component moves Gold.',imp:'med',inst:['GC','ES']},
+  ]
+};
+
+const MAG7=[
+  {t:'AAPL',n:'Apple',w:'~11% NQ'},
+  {t:'NVDA',n:'Nvidia',w:'AI leader'},
+  {t:'MSFT',n:'Microsoft',w:'~10% NQ'},
+  {t:'AMZN',n:'Amazon',w:'AWS'},
+  {t:'META',n:'Meta',w:'Ads'},
+  {t:'GOOGL',n:'Alphabet',w:'Search'},
+  {t:'TSLA',n:'Tesla',w:'High beta'},
+];
+
+const BASE_RULES=[
+  {title:'Rule 1 — top-down direction',body:'Check 4H/Daily first. Trade WITH the trend only. No counter-trend trades until 3+ months of consistency.'},
+  {title:'Rule 2 — minimum confluence (3 of 5)',body:'Key S/R level + prior reaction zone + BOS or CHoCH + candle confirmation + session alignment. If you can\'t count 3, skip the trade.'},
+  {title:'Rule 3 — session filter',body:'Best setups: London open (3–5 AM EST) and NY open (8–10 AM EST). Asia builds the range — learn it, don\'t trade it aggressively.'},
+  {title:'Rule 4 — news filter',body:'No entries 30 min before/after red events. Check the calendar before EVERY trade. When in doubt, stand aside.'},
+  {title:'Rule 5 — size & risk',body:'VIX above 20 = reduce size. VIX above 30 = 1 contract only or no trade. Protect the account first. Consistency over size.'},
+  {title:'Rule 6 — invalidation',body:'Write your invalidation level before you enter. If price reaches it, exit — no hoping, no moving stops against you.'},
+];
+
+const CHECKS=[
+  'Chart read — 4H & Daily Gold trend direction?',
+  'Update S/R levels from charts above',
+  'DXY direction — aligns with bias?',
+  '10-yr yield direction checked',
+  'VIX level — above 20 = reduce size',
+  'Today\'s red/orange events noted',
+  'Session identified for this trade window',
+  'Max loss set before opening any position',
+  'Bias & invalidation written and archived',
+];
+
+// ══════════════════════ STATE
+
+const ld=(k,d)=>{try{const v=localStorage.getItem(k);return v?JSON.parse(v):d;}catch{return d;}};
+const sv=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v));}catch{}};
+
+let chkState=ld('chkState3',new Array(CHECKS.length).fill(false));
+let trades=ld('trades3',[]);
+let customRules=ld('cRules3',[]);
+let biasArchive=ld('biasArch3',[]);
+let activeDay=null;
+
+// ══════════════════════ CLOCK + SESSIONS
+
+function getEST(){return new Date(new Date().toLocaleString('en-US',{timeZone:'America/New_York'}));}
+function getESTH(){const d=getEST();return d.getHours()+d.getMinutes()/60;}
+function todayKey(){const d=getEST(),day=d.getDay();if(day===0||day===6)return'Mon';return['Sun','Mon','Tue','Wed','Thu','Fri','Sat'][day];}
+
+function updateClock(){
+  const d=getEST();
+  document.getElementById('liveClock').textContent=d.toLocaleTimeString('en-US',{hour12:false,hour:'2-digit',minute:'2-digit',second:'2-digit'});
+  document.getElementById('hdrDate').textContent=d.toLocaleDateString('en-US',{weekday:'long',month:'long',day:'numeric',year:'numeric'});
+  updateSessionPills();
+  updateSessionCountdowns();
+  updateCountdown();
+}
+
+function inSession(s,h){
+  if(s.start>=19)return h>=19||h<(s.end-24);
+  return h>=s.start&&h<s.end;
+}
+function soonSession(s,h){
+  if(s.start>=19)return !inSession(s,h)&&h>=18.5&&h<19;
+  return !inSession(s,h)&&h>=s.start-.75&&h<s.start;
+}
+function minsToSession(s,h){
+  let start=s.start;
+  if(start>=19&&h<12)start=s.start-24;
+  const diff=(start-h)*60;
+  return diff>0?Math.round(diff):null;
+}
+
+function updateSessionPills(){
+  const h=getESTH();
+  let sigTxt='Between sessions';
+  const pills=document.getElementById('sessPills');
+  pills.innerHTML=SESS_DEF.slice(0,3).map(s=>{
+    const inS=inSession(s,h),soon=soonSession(s,h);
+    if(inS)sigTxt=s.name+' LIVE — '+s.note;
+    const cls=inS?'sl-live':soon?'sl-soon':'sl-closed';
+    const dc=inS?'dg':soon?'dy':'dr';
+    return`<span class="sp ${cls}"><span class="dot ${dc}"></span>${s.name}${inS?' LIVE':soon?' soon':''}</span>`;
+  }).join('');
+  const el=document.getElementById('sessSignal');
+  if(el){el.textContent=sigTxt;el.className='sig-val';}
+}
+
+function pad2(n){return String(Math.floor(n)).padStart(2,'0');}
+
+function updateSessionCountdowns(){
+  const h=getESTH();
+  const d=getEST();
+  const nowMins=d.getHours()*60+d.getMinutes();
+  const strip=document.getElementById('sessCDs');
+  const sessions=[
+    {name:'Asia / Tokyo', opens:'7:00 PM', closes:'4:00 AM', startH:19, endH:28, color:'var(--blue)'},
+    {name:'London',       opens:'3:00 AM', closes:'12:00 PM',startH:3,  endH:12, color:'var(--purple)'},
+    {name:'NY Open',      opens:'8:00 AM', closes:'5:00 PM', startH:8,  endH:17, color:'var(--up)'},
+    {name:'London/NY Overlap', opens:'8:00 AM', closes:'12:00 PM', startH:8, endH:12, color:'var(--gold)'},
+  ];
+  strip.innerHTML=sessions.map(s=>{
+    const inS=inSession(s,h);
+    let label,sub,cls='';
+    if(inS){
+      const endMins=(s.endH>=24?s.endH-24:s.endH)*60;
+      const diff=endMins>nowMins?endMins-nowMins:(1440-nowMins+endMins);
+      const hr=Math.floor(diff/60),mn=diff%60;
+      label=`${pad2(hr)}:${pad2(mn)}`;
+      sub=`closes ${s.closes}`;cls='live';
+    } else {
+      const startMins=(s.startH>=24?s.startH-24:s.startH)*60;
+      let diff=startMins-nowMins;if(diff<0)diff+=1440;
+      const hr=Math.floor(diff/60),mn=diff%60;
+      label=`${pad2(hr)}:${pad2(mn)}`;
+      sub=`opens ${s.opens}`;cls=diff<60?'soon':'';
+    }
+    const borderColor=inS?s.color:cls==='soon'?'var(--gold)':'var(--br)';
+    return`<div class="sess-cd ${cls}" style="border-color:${borderColor};">
+      <div class="sess-cd-name">${s.name}</div>
+      <div class="sess-cd-time" style="color:${inS?s.color:cls==='soon'?'var(--gold)':'var(--tx2)'}">${label}</div>
+      <div class="sess-cd-sub">${sub}</div>
+      <div style="font-size:9px;color:var(--tx3);margin-top:2px;">${inS?'LIVE':'countdown'}</div>
+    </div>`;
+  }).join('');
+}
+
+// ══════════════════════ COLLAPSE
+
+function toggleCollapse(bodyId,arrowId){
+  const body=document.getElementById(bodyId);
+  const arrow=document.getElementById(arrowId);
+  const isOpen=body.classList.contains('open');
+  body.classList.toggle('open',!isOpen);
+  arrow.classList.toggle('open',!isOpen);
+}
+
+// ══════════════════════ CALENDAR
+
+function buildCalTabs(){
+  const today=todayKey();activeDay=today;
+  document.getElementById('calTabs').innerHTML=['Mon','Tue','Wed','Thu','Fri'].map(d=>
+    `<button class="tab ${d===today?'active':''}" onclick="switchDay('${d}',this)">${d}</button>`
+  ).join('');
+  renderCal();
+}
+function switchDay(d,el){
+  activeDay=d;
+  document.querySelectorAll('#calTabs .tab').forEach(t=>t.classList.remove('active'));
+  el.classList.add('active');renderCal();
+}
+function renderCal(){
+  const evts=CAL[activeDay]||[];
+  document.getElementById('calBody').innerHTML=evts.map(e=>`
+    <div class="erow">
+      <div class="etime">${e.t}</div>
+      <div style="flex:1">
+        <div style="display:flex;align-items:center;gap:5px;flex-wrap:wrap;margin-bottom:2px;">
+          <span class="ename">${e.n}</span>
+          <span class="badge ${e.imp==='high'?'br':'bo'}">${e.imp==='high'?'RED':'ORANGE'}</span>
+          ${e.inst.map(i=>`<span class="badge bn">${i}</span>`).join('')}
+        </div>
+        <div class="enote">${e.note}</div>
+      </div>
+    </div>`).join('');
+}
+
+function updateCountdown(){
+  const today=todayKey();
+  const evts=(CAL[today]||[]).filter(e=>e.imp==='high');
+  const d=getEST(),h=d.getHours(),m=d.getMinutes();
+  let next=null,minDiff=Infinity;
+  evts.forEach(e=>{
+    const p=e.t.match(/(\d+):(\d+)\s*(AM|PM)/i);if(!p)return;
+    let eh=parseInt(p[1]),em=parseInt(p[2]);
+    if(p[3].toUpperCase()==='PM'&&eh!==12)eh+=12;
+    if(p[3].toUpperCase()==='AM'&&eh===12)eh=0;
+    const diff=(eh*60+em)-(h*60+m);
+    if(diff>0&&diff<minDiff){minDiff=diff;next={name:e.n,diff};}
+  });
+  const cdBox=document.getElementById('cdBox'),wb=document.getElementById('warnBar');
+  if(next){
+    cdBox.style.display='flex';
+    document.getElementById('cdName').textContent=next.name;
+    const mins=next.diff;
+    document.getElementById('cdTime').textContent=mins<60?`${mins}m away`:`${Math.floor(mins/60)}h ${mins%60}m`;
+    wb.style.display=mins<=30?'flex':'none';
+    if(mins<=30)document.getElementById('warnTxt').textContent=`High-impact event in ${mins} min — step aside until after the release.`;
+  }else{cdBox.style.display='none';wb.style.display='none';}
+}
+
+// ══════════════════════ CHECKLIST
+
+function renderChecks(){
+  const done=chkState.filter(Boolean).length;
+  document.getElementById('chkProg').textContent=`${done}/${CHECKS.length}`;
+  document.getElementById('chkList').innerHTML=CHECKS.map((c,i)=>`
+    <div class="chk-pill ${chkState[i]?'on':''}" onclick="toggleChk(${i})">
+      <div class="chk-pill-box">
+        ${chkState[i]?'<svg width="8" height="6" viewBox="0 0 8 6" fill="none"><path d="M1 3L3 5L7 1" stroke="#0a0b0d" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>':''}
+      </div>
+      <span class="chk-pill-txt">${c}</span>
+    </div>`).join('');
+}
+function toggleChk(i){chkState[i]=!chkState[i];sv('chkState3',chkState);renderChecks();}
+function resetChecks(){chkState.fill(false);sv('chkState3',chkState);renderChecks();}
+
+// ══════════════════════ RULES
+
+function renderRules(){
+  document.getElementById('rulesList').innerHTML=BASE_RULES.map(r=>`
+    <div class="rule-card">
+      <div class="rule-title">${r.title}</div>
+      <div class="rule-body">${r.body}</div>
+    </div>`).join('');
+}
+function addRule(){
+  const txt=document.getElementById('newRule').value.trim();if(!txt)return;
+  customRules.push({text:txt,date:getEST().toLocaleDateString()});
+  document.getElementById('newRule').value='';
+  sv('cRules3',customRules);renderCustomRules();
+}
+function renderCustomRules(){
+  document.getElementById('customRules').innerHTML=customRules.map((r,i)=>`
+    <div class="rule-card" style="border-left-color:var(--blue);display:flex;gap:6px;align-items:flex-start;">
+      <div style="flex:1"><div class="rule-title">My rule ${i+1} · ${r.date}</div><div class="rule-body">${r.text}</div></div>
+      <button class="btn-sm" onclick="delRule(${i})">✕</button>
+    </div>`).join('');
+}
+function delRule(i){customRules.splice(i,1);sv('cRules3',customRules);renderCustomRules();}
+
+// ══════════════════════ BIAS / NOTES
+
+function submitBias(){
+  const bias=document.getElementById('goldBias').value.trim();
+  if(!bias){alert('Write your bias before archiving.');return;}
+  const inv=document.getElementById('invalidLvl').value.trim();
+  const nq=document.getElementById('nqNote').value.trim();
+  const d=getEST();
+  biasArchive.unshift({
+    date:d.toLocaleDateString('en-US',{weekday:'long',month:'short',day:'numeric',year:'numeric'}),
+    time:d.toLocaleTimeString('en-US',{hour:'2-digit',minute:'2-digit'}),
+    bias,inv,nq
+  });
+  sv('biasArch3',biasArchive);renderBiasArchive();
+  const msg=document.getElementById('biasSaved');
+  msg.textContent='✓ Archived at '+d.toLocaleTimeString('en-US',{hour:'2-digit',minute:'2-digit'})+' EST';
+  msg.style.display='block';setTimeout(()=>msg.style.display='none',3000);
+}
+function clearBias(){
+  document.getElementById('goldBias').value='';
+  document.getElementById('invalidLvl').value='';
+  document.getElementById('nqNote').value='';
+}
+function renderBiasArchive(){
+  const el=document.getElementById('biasArchive');
+  document.getElementById('archCount').textContent=`${biasArchive.length} entries`;
+  if(!biasArchive.length){el.innerHTML='<div class="note" style="padding:6px 0;">No notes yet.</div>';return;}
+  el.innerHTML=biasArchive.map((e,i)=>`
+    <div class="bias-entry">
+      <div class="be-date" style="display:flex;justify-content:space-between;align-items:center;">
+        <span>${e.date} · ${e.time} EST</span>
+        <button class="btn-sm" style="font-size:10px;height:18px;padding:0 6px;" onclick="delBias(${i})">✕</button>
+      </div>
+      <div class="be-text">${e.bias}</div>
+      ${e.inv?`<div class="be-inv">Invalidation: ${e.inv}</div>`:''}
+      ${e.nq?`<div class="be-nq">NQ/ES: ${e.nq}</div>`:''}
+    </div>`).join('');
+}
+function delBias(i){biasArchive.splice(i,1);sv('biasArch3',biasArchive);renderBiasArchive();}
+function clearArchive(){if(confirm('Clear all bias notes?')){biasArchive=[];sv('biasArch3',biasArchive);renderBiasArchive();}}
+
+// ══════════════════════ LEVELS
+
+const LVL_IDS=['l_4h_r3','l_4h_r2','l_4h_r1','l_4h_s1','l_4h_s2','l_4h_s3',
+  'l_1d_r3','l_1d_r2','l_1d_r1','l_1d_s1','l_1d_s2','l_1d_s3',
+  'l_1h_r3','l_1h_r2','l_1h_r1','l_1h_s1','l_1h_s2','l_1h_s3'];
+function saveLevels(){const o={};LVL_IDS.forEach(id=>{const el=document.getElementById(id);if(el)o[id]=el.value;});sv('goldLvls3',o);}
+function loadLevels(){const o=ld('goldLvls3',{});LVL_IDS.forEach(id=>{const el=document.getElementById(id);if(el&&o[id])el.value=o[id];});}
+
+// ══════════════════════ TRADE LOG
+
+function toggleTag(el){el.classList.toggle('on');}
+
+function logTrade(){
+  const instr=document.getElementById('lgInstr').value;
+  const dir=document.getElementById('lgDir').value;
+  const entry=document.getElementById('lgEntry').value;
+  const exit=document.getElementById('lgExit').value;
+  const result=document.getElementById('lgResult').value;
+  const session=document.getElementById('lgSession').value;
+  const notes=document.getElementById('lgNotes').value;
+  const tags=Array.from(document.querySelectorAll('#tagRow .tag-btn.on')).map(t=>t.textContent);
+  if(!instr||!dir||!result){alert('Select instrument, direction, and result.');return;}
+  const d=getEST();
+  trades.unshift({
+    instr,dir,entry,exit,result,session,notes,tags,
+    date:d.toLocaleDateString('en-US',{month:'short',day:'numeric',year:'numeric'}),
+    time:d.toLocaleTimeString('en-US',{hour:'2-digit',minute:'2-digit'}),
+    id:Date.now()
+  });
+  sv('trades3',trades);
+  ['lgInstr','lgDir','lgEntry','lgExit','lgResult','lgSession'].forEach(id=>document.getElementById(id).value='');
+  document.getElementById('lgNotes').value='';
+  document.querySelectorAll('#tagRow .tag-btn.on').forEach(t=>t.classList.remove('on'));
+  updateStats();renderTrades();
+}
+
+function updateStats(){
+  const wins=trades.filter(t=>t.result==='Win').length;
+  const losses=trades.filter(t=>t.result==='Loss').length;
+  document.getElementById('stT').textContent=trades.length;
+  document.getElementById('stW').textContent=wins;
+  document.getElementById('stL').textContent=losses;
+  document.getElementById('stWR').textContent=trades.length?Math.round(wins/trades.length*100)+'%':'—';
+  document.getElementById('tradeCount').textContent=trades.length;
+}
+
+function renderTrades(){
+  const filterR=document.getElementById('filterResult').value;
+  const filterI=document.getElementById('filterInstr').value;
+  let filtered=trades;
+  if(filterR)filtered=filtered.filter(t=>t.result===filterR);
+  if(filterI)filtered=filtered.filter(t=>t.instr===filterI);
+  const el=document.getElementById('tradeHistory');
+  if(!filtered.length){el.innerHTML='<div class="note" style="padding:6px 0;">No trades match filter.</div>';return;}
+  el.innerHTML=`<table class="ttbl"><thead><tr>
+    <th>Date</th><th>Time</th><th>Instrument</th><th>Session</th><th>Dir</th><th>Entry</th><th>Exit</th><th>Result</th><th>Confluence</th><th>Analysis</th>
+  </tr></thead><tbody>`+
+  filtered.map(t=>`<tr>
+    <td style="color:var(--tx3);white-space:nowrap;">${t.date}</td>
+    <td style="color:var(--tx3);white-space:nowrap;">${t.time}</td>
+    <td style="font-weight:700;">${t.instr}</td>
+    <td style="color:var(--tx2);">${t.session||'—'}</td>
+    <td><span class="badge ${t.dir==='Long'?'bg':'br'}">${t.dir}</span></td>
+    <td style="white-space:nowrap;">${t.entry||'—'}</td>
+    <td style="white-space:nowrap;">${t.exit||'—'}</td>
+    <td><span class="badge ${t.result==='Win'?'bg':t.result==='Loss'?'br':'bn'}">${t.result}</span></td>
+    <td style="color:var(--tx2);font-size:10px;max-width:120px;">${t.tags&&t.tags.length?t.tags.join(', '):'—'}</td>
+    <td style="color:var(--tx2);max-width:200px;">${t.notes||'—'}</td>
+  </tr>`).join('')+'</tbody></table>';
+}
+
+function clearTrades(){if(confirm('Clear ALL trades? Cannot be undone.')){trades=[];sv('trades3',trades);updateStats();renderTrades();}}
+
+function saveReview(){
+  sv('review3',{r1:document.getElementById('rev1').value,r2:document.getElementById('rev2').value,r3:document.getElementById('rev3').value});
+  const el=document.getElementById('revSaved');el.style.display='block';setTimeout(()=>el.style.display='none',2500);
+}
+function loadReview(){
+  const w=ld('review3',{});
+  ['r1','r2','r3'].forEach(k=>{const el=document.getElementById(k);if(el&&w[k])el.value=w[k];});
+}
+
+// ══════════════════════ MARKET DATA
+
+async function fetchQ(sym){
+  try{
+    const url=`https://query1.finance.yahoo.com/v8/finance/chart/${sym}?interval=1d&range=2d`;
+    const r=await fetch(`https://api.allorigins.win/get?url=${encodeURIComponent(url)}`);
+    const j=await r.json();
+    const meta=JSON.parse(j.contents).chart.result[0].meta;
+    return{price:meta.regularMarketPrice,change:meta.regularMarketPrice-meta.chartPreviousClose,pct:((meta.regularMarketPrice-meta.chartPreviousClose)/meta.chartPreviousClose)*100};
+  }catch{return null;}
+}
+
+async function fetchMA(sym){
+  try{
+    const url=`https://query1.finance.yahoo.com/v8/finance/chart/${sym}?interval=1d&range=200d`;
+    const r=await fetch(`https://api.allorigins.win/get?url=${encodeURIComponent(url)}`);
+    const j=await r.json();
+    const closes=JSON.parse(j.contents).chart.result[0].indicators.quote[0].close.filter(Boolean);
+    const ma=(n)=>closes.length>=n?(closes.slice(-n).reduce((a,b)=>a+b,0)/n).toFixed(2):null;
+    return{ma20:ma(20),ma50:ma(50),ma120:ma(120)};
+  }catch{return null;}
+}
+
+const fmt=(n,d=2)=>n!=null?n.toFixed(d):'—';
+const fmtPct=(n)=>n!=null?(n>0?'+':'')+n.toFixed(2)+'%':'—';
+const cc=(n)=>n>0?'up':n<0?'down':'neutral';
+const chgStr=(q,d=2)=>(q.change>0?'+':'')+fmt(q.change,d)+' ('+fmtPct(q.pct)+')';
+
+function setMC(prefix,q,note,noteCls){
+  if(!q){['V','C','N'].forEach(s=>{const el=document.getElementById(prefix+s);if(el)el.textContent='—';});return;}
+  document.getElementById(prefix+'V').textContent=fmt(q.price);
+  const cEl=document.getElementById(prefix+'C');cEl.textContent=chgStr(q);cEl.className='sub '+cc(q.change);
+  const nEl=document.getElementById(prefix+'N');nEl.textContent=note;nEl.className='note '+noteCls;
+}
+
+async function loadAll(){
+  const[gold,dxy,tnx,irv,vix,gvz,si,cl,spy,qqq,ovx]=await Promise.all([
+    fetchQ('GC=F'),fetchQ('DX-Y.NYB'),fetchQ('^TNX'),fetchQ('^IRX'),
+    fetchQ('^VIX'),fetchQ('^GVZ'),fetchQ('SI=F'),fetchQ('CL=F'),
+    fetchQ('SPY'),fetchQ('QQQ'),fetchQ('^OVX')
+  ]);
+
+  // Gold
+  if(gold){
+    const p=gold.price;
+    document.getElementById('goldPx').textContent='$'+p.toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2});
+    const cEl=document.getElementById('goldChg');cEl.textContent=(gold.change>0?'+':'')+fmt(gold.change)+' ('+fmtPct(gold.pct)+') today';cEl.className=cc(gold.change);
+    document.getElementById('goldBiasPill').innerHTML=`<span class="badge ${gold.change>0?'bg':'br'}">${gold.change>0?'▲ Bullish day':'▼ Bearish day'}</span>`;
+  }
+
+  // DXY
+  if(dxy){
+    setMC('dxy',dxy,dxy.change>0.2?'Rising — bearish for Gold':dxy.change<-0.2?'Falling — Gold tailwind':'Flat — neutral signal',dxy.change>0.2?'down':dxy.change<-0.2?'up':'neutral');
+    const ds=dxy.change>0.2?'Rising — headwind':dxy.change<-0.2?'Falling — tailwind':'Flat — neutral';
+    document.getElementById('dxySignal').textContent=ds;document.getElementById('dxySignal').className='sig-val '+(dxy.change>0.2?'down':dxy.change<-0.2?'up':'neutral');
+  }
+
+  // TNX
+  if(tnx){
+    setMC('tnx',tnx,tnx.change>0.05?'Yields rising — headwind for Gold':tnx.change<-0.05?'Falling — supports Gold':'Steady',tnx.change>0.05?'down':tnx.change<-0.05?'up':'neutral');
+    const ts=tnx.change>0.05?'Yields rising — headwind':tnx.change<-0.05?'Yields falling — support':'Yields steady';
+    document.getElementById('tnxSignal').textContent=ts;document.getElementById('tnxSignal').className='sig-val '+(tnx.change>0.05?'down':tnx.change<-0.05?'up':'neutral');
+  }
+
+  // 2yr + yield curve
+  if(irv){
+    setMC('irv',irv,'2-yr yield — Fed rate expectations','neutral');
+    if(tnx){
+      const spread=(tnx.price-irv.price).toFixed(2);
+      const inv=parseFloat(spread)<0;
+      document.getElementById('ycV').textContent=(parseFloat(spread)>0?'+':'')+spread+'%';
+      document.getElementById('ycC').textContent=inv?'INVERTED — recession signal':'Normal curve';
+      document.getElementById('ycC').className='sub '+(inv?'down':'up');
+      document.getElementById('ycN').textContent=inv?'Inverted curve = market expects rate cuts. Historically bullish Gold.':'Normal curve = no immediate recession signal.';
+      document.getElementById('ycN').className='note '+(inv?'up':'neutral');
+    }
+  }
+
+  // VIX
+  if(vix){
+    const v=vix.price;
+    document.getElementById('vixV').textContent=fmt(v);
+    const cEl=document.getElementById('vixC');cEl.textContent=chgStr(vix);cEl.className='sub '+cc(vix.change);
+    const pct=Math.min(100,(v/50)*100);
+    const bar=document.getElementById('vixBar');bar.style.width=pct+'%';
+    let reg,col,bCls;
+    if(v<15){reg='Calm — normal size';col='#4caf6e';bCls='bg';}
+    else if(v<20){reg='Moderate — normal';col='#d4870a';bCls='bo';}
+    else if(v<30){reg='Elevated — reduce size';col='#d85a30';bCls='bo';}
+    else{reg='High fear — min size';col='#e05555';bCls='br';}
+    bar.style.background=col;
+    document.getElementById('vixR').innerHTML=`<span class="badge ${bCls}">${reg}</span>`;
+  }
+
+  // Env
+  if(dxy&&tnx&&vix){
+    let score=0;
+    if(dxy.change<-0.2)score++;else if(dxy.change>0.2)score--;
+    if(tnx.change<-0.05)score++;else if(tnx.change>0.05)score--;
+    if(vix.price>25)score++;else if(vix.price<15)score--;
+    let label,note,cls;
+    if(score>=2){label='Risk-off — Gold favored';note='Macro supports Gold longs.';cls='up';}
+    else if(score<=-2){label='Risk-on — Gold headwinds';note='Be selective. Macro against Gold longs.';cls='down';}
+    else{label='Mixed signals';note='Wait for price action confirmation.';cls='neutral';}
+    const lEl=document.getElementById('envLabel');lEl.textContent=label;lEl.className='vmd '+cls;
+    document.getElementById('envNote').textContent=note;
+  }
+
+  // GVZ
+  if(gvz)setMC('gvz',gvz,gvz.price>20?'Gold vol elevated — widen stops':'Gold vol normal — standard stops',gvz.price>20?'down':'up');
+  // Silver
+  if(si)setMC('si',si,si.change>0&&gold&&gold.change>0?'Both metals up — strong risk-off':si.change<0&&gold&&gold.change>0?'Gold/Silver diverge — watch closely':'Silver context','neutral');
+  // CL
+  if(cl)setMC('cl',cl,cl.change>0?'Oil rising — inflation pressure = Gold support':'Oil falling — lower inflation expectations','neutral');
+  // SPY
+  if(spy)setMC('spy',spy,spy.change>0?'Market risk-on — watch Gold for resistance':'Market risk-off — Gold may get bid','neutral');
+  // QQQ
+  if(qqq)setMC('qqq',qqq,qqq.change>0?'Tech / NQ positive':'Tech / NQ negative — risk-off','neutral');
+  // OVX
+  if(ovx)setMC('ovx',ovx,ovx.price>40?'Oil vol elevated — energy uncertainty':'Oil vol calm','neutral');
+
+  // Mag 7
+  const m7data=await Promise.all(MAG7.map(async m=>{
+    const q=await fetchQ(m.t);
+    const ma=await fetchMA(m.t);
+    return{...m,q,ma};
+  }));
+  const cur=gold?gold.price:null;
+  document.getElementById('mag7body').innerHTML=m7data.map(r=>{
+    const q=r.q,ma=r.ma;
+    const px=q?'$'+q.price.toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2}):'N/A';
+    const chg=q?(q.pct>0?'+':'')+q.pct.toFixed(2)+'%':'—';
+    const cls=q?cc(q.pct):'neutral';
+    const bg=q?(q.pct>0?'var(--up-dim)':q.pct<0?'var(--down-dim)':'var(--bg3)'):'var(--bg3)';
+    const abv=(price,maVal)=>maVal&&price?parseFloat(price)>parseFloat(maVal)?'▲':'▼':'—';
+    return`<div class="m7-card" style="background:${bg};">
+      <div style="font-size:12px;font-weight:800;">${r.t}</div>
+      <div style="font-size:9px;color:var(--tx3);margin-bottom:4px;">${r.n} · ${r.w}</div>
+      <div style="font-size:14px;font-weight:800;">${px}</div>
+      <div style="font-size:12px;font-weight:700;" class="${cls}">${chg}</div>
+      <div class="m7-ma">
+        <span style="color:var(--tx3);">20d </span><span class="${q&&ma?.ma20?(q.price>parseFloat(ma.ma20)?'up':'down'):'neutral'}">${abv(q?.price,ma?.ma20)} ${ma?.ma20||'—'}</span><br>
+        <span style="color:var(--tx3);">50d </span><span class="${q&&ma?.ma50?(q.price>parseFloat(ma.ma50)?'up':'down'):'neutral'}">${abv(q?.price,ma?.ma50)} ${ma?.ma50||'—'}</span><br>
+        <span style="color:var(--tx3);">120d </span><span class="${q&&ma?.ma120?(q.price>parseFloat(ma.ma120)?'up':'down'):'neutral'}">${abv(q?.price,ma?.ma120)} ${ma?.ma120||'—'}</span>
+      </div>
+    </div>`;
+  }).join('');
+}
+
+async function refreshAll(){
+  document.getElementById('lastUpd').textContent='Refreshing...';
+  await loadAll();
+  const now=getEST().toLocaleTimeString('en-US',{hour:'2-digit',minute:'2-digit'});
+  document.getElementById('lastUpd').textContent='Updated '+now+' EST';
+}
+
+// ══════════════════════ INIT
+
+buildCalTabs();
+renderRules();
+renderChecks();
+renderCustomRules();
+renderBiasArchive();
+loadLevels();
+loadReview();
+updateStats();
+renderTrades();
+updateClock();
+setInterval(updateClock,1000);
+refreshAll();
+</script>
+</body>
+</html>
